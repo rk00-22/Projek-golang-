@@ -47,7 +47,7 @@ func main() {
 		fmt.Println()
 	}
 
-	var totalHarga, kembalian int // VARIABEL MENGHITUNG HASIL AKHIR SELURUH BELANJAAN
+	var totalHarga int // VARIABEL MENGHITUNG HASIL AKHIR SELURUH BELANJAAN
 
 	for { // PERULANGAN
 
@@ -72,15 +72,15 @@ func main() {
 		fmt.Scan(&jumlah)
 
 		// CEK BARANG APAKAH ADA DI DAFTAR?
-		cariNama := false
+		cariBarang := false
 		for _, b := range daftar {
 			if b.kategori == pilihan && b.nama == nama {
-				cariNama = true
-				totalHarga += jumlah * b.harga
+				cariBarang = true
+				totalHarga += jumlah * b.harga // MENGHITUNG TOTAL HARGA
 				break
 			}
 		}
-		if !cariNama {
+		if !cariBarang {
 			fmt.Println("\nBarang tidak valid / tidak di dalam daftar\nSilahkan isi sesuai daftar!\n")
 			continue
 		}
@@ -104,11 +104,11 @@ func main() {
 	fmt.Scan(&uang)
 
 	// CEK UANG APAKAH CUKUP?
-	kembalian = uang - totalHarga
 	if uang < totalHarga {
-		fmt.Println("Uang tidak cukup!!, Silahkan kembalikan barang")
-	} else if totalHarga == uang {
-		kembalian = 0
+		fmt.Println("\nUang tidak cukup! kurang:", totalHarga-uang)
+	} else {
+		fmt.Println("Kembalian:", uang-totalHarga)
 	}
-	fmt.Println("Kembalian:", kembalian)
+
+	fmt.Println("\n== Terimakasih telah berbelanja disini :) ==\n")
 }
