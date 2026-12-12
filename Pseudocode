@@ -1,0 +1,125 @@
+PROGRAM KasirTokoSederhana
+
+DEKLARASI
+    // Definisi struktur data Barang
+    TYPE Barang : RECORD
+        kategori : STRING
+        nama     : STRING
+        harga    : INTEGER
+    END RECORD
+
+    // Deklarasi variabel utama
+    daftar     : ARRAY OF Barang
+    kategori   : ARRAY OF STRING
+    totalHarga : INTEGER
+    uang       : INTEGER
+    
+    // Variabel input di dalam perulangan
+    nama, pilihan, opsi : STRING
+    jumlah              : INTEGER
+    cariBarang          : BOOLEAN
+
+ALGORITMA
+    // 1. Tampilkan Header Program
+    OUTPUT "==========================="
+    OUTPUT "SELAMAT DATANG DI TOKO KAMI"
+    OUTPUT "==========================="
+    OUTPUT "Daftar menu:"
+
+    // 2. Inisialisasi Data Menu dan Kategori
+    daftar <- [
+        // Buah
+        {kategori: "buah", nama: "apel", harga: 2000},
+        {kategori: "buah", nama: "pisang", harga: 3000},
+        {kategori: "buah", nama: "mangga", harga: 4000},
+        {kategori: "buah", nama: "anggur", harga: 6000},
+        // Snack
+        {kategori: "snack", nama: "chitato", harga: 10000},
+        {kategori: "snack", nama: "oreo", harga: 8500},
+        {kategori: "snack", nama: "lays", harga: 7000},
+        {kategori: "snack", nama: "qtela", harga: 12000},
+        // Minuman
+        {kategori: "minuman", nama: "sprite", harga: 7000},
+        {kategori: "minuman", nama: "cocacola", harga: 10000},
+        {kategori: "minuman", nama: "fanta", harga: 5000},
+        {kategori: "minuman", nama: "susu", harga: 4000}
+    ]
+
+    kategori <- ["buah", "snack", "minuman"]
+
+    // 3. Tampilkan Tabel Daftar Menu per Kategori
+    FOR EACH k IN kategori DO
+        OUTPUT "--- ", k, " ---"
+        OUTPUT "| NAMA | HARGA |"
+        FOR EACH b IN daftar DO
+            IF b.kategori == k THEN
+                OUTPUT "| ", b.nama, " | ", b.harga, " |"
+            END IF
+        END FOR
+    END FOR
+
+    // 4. Proses Transaksi Pembelian (Perulangan Utama)
+    totalHarga <- 0
+
+    LOOP (Tak Terbatas / Sampai pengguna memilih 'n')
+        OUTPUT "Ingin beli apa?"
+        OUTPUT "Silahkan pilih (buah/snack/minuman): "
+        INPUT pilihan
+
+        // Tampilkan daftar barang sesuai kategori yang dipilih
+        FOR EACH b IN daftar DO
+            IF b.kategori == pilihan THEN
+                OUTPUT "| ", b.nama, " | ", b.harga, " |"
+            END IF
+        END FOR
+
+        OUTPUT "Nama ", pilihan, ": "
+        INPUT nama
+
+        OUTPUT "Jumlah ", pilihan, ": "
+        INPUT jumlah
+
+        // Validasi keberadaan barang dan hitung subtotal
+        cariBarang <- FALSE
+        FOR EACH b IN daftar DO
+            IF (b.kategori == pilihan) AND (b.nama == nama) THEN
+                cariBarang <- TRUE
+                totalHarga <- totalHarga + (jumlah * b.harga)
+                BREAK // Keluar dari perulangan pencarian barang
+            END IF
+        END FOR
+
+        // Jika barang tidak ditemukan, ulangi dari awal LOOP
+        IF NOT cariBarang THEN
+            OUTPUT "Barang tidak valid / tidak di dalam daftar"
+            OUTPUT "Silahkan isi sesuai daftar!"
+            CONTINUE
+        END IF
+
+        OUTPUT "Kamu membeli ", jumlah, " ", nama
+        OUTPUT "total sementara: ", totalHarga
+
+        OUTPUT "Beli lagi? (y/n): "
+        INPUT opsi
+
+        IF opsi == "n" THEN
+            BREAK // Keluar dari LOOP pembelian
+        ELSE IF opsi == "y" THEN
+            CONTINUE // Lanjut ke iterasi pembelian berikutnya
+        END IF
+    END LOOP
+
+    // 5. Proses Pembayaran dan Kembalian
+    OUTPUT "Total seluruh belanjaan: ", totalHarga
+    OUTPUT "Uang kamu: "
+    INPUT uang
+
+    IF uang < totalHarga THEN
+        OUTPUT "Uang tidak cukup! kurang: ", (totalHarga - uang)
+    ELSE
+        OUTPUT "Kembalian: ", (uang - totalHarga)
+    END IF
+
+    OUTPUT "== Terimakasih telah berbelanja disini :) =="
+
+END PROGRAM
