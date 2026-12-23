@@ -20,13 +20,13 @@ DEKLARASI
     cariBarang          : BOOLEAN
 
 ALGORITMA
-    // 1. Tampilkan Header Program
+    // 1. Menampilkan Header Program
     OUTPUT "==========================="
     OUTPUT "SELAMAT DATANG DI TOKO KAMI"
     OUTPUT "==========================="
     OUTPUT "Daftar menu:"
 
-    // 2. Inisialisasi Data Menu dan Kategori
+    // 2. Isi Data Menu, Kategori, Nama, dan Harga
     daftar <- [
         // Buah
         {kategori: "buah", nama: "apel", harga: 2000},
@@ -61,12 +61,12 @@ ALGORITMA
     // 4. Proses Transaksi Pembelian (Perulangan Utama)
     totalHarga <- 0
 
-    LOOP (Tak Terbatas / Sampai pengguna memilih 'n')
+    START LOOP (Tak Terbatas / Sampai pengguna memilih 'n')
         OUTPUT "Ingin beli apa?"
         OUTPUT "Silahkan pilih (buah/snack/minuman): "
         INPUT pilihan
 
-        // Tampilkan daftar barang sesuai kategori yang dipilih
+        // Menampilkan Kategori dari daftar barang yang dipilih
         FOR EACH b IN daftar DO
             IF b.kategori == pilihan THEN
                 OUTPUT "| ", b.nama, " | ", b.harga, " |"
@@ -96,7 +96,7 @@ ALGORITMA
             CONTINUE
         END IF
 
-        OUTPUT "Kamu membeli ", jumlah, " ", nama
+        OUTPUT "Kamu membeli", jumlah, nama
         OUTPUT "total sementara: ", totalHarga
 
         OUTPUT "Beli lagi? (y/n): "
