@@ -55,14 +55,22 @@ func main() {
 		var nama, pilihan, opsi string
 		var jumlah int
 
-		fmt.Println("Ingin beli apa? ")
-		fmt.Print("Silahkan pilih (buah/snack/minuman): ")
+		fmt.Println("\nIngin beli apa? (buah/snack/minuman)")
+		fmt.Print("(ketik 'n' kalau tidak jadi beli): ")
 		fmt.Scan(&pilihan)
+
+		if pilihan != "buah" && pilihan != "snack" && pilihan != "minuman" {
+			fmt.Println("\nKategori tidak tersedia di list")
+			continue
+		}
 
 		for _, b := range daftar {
 			if b.kategori == pilihan {
 				fmt.Printf("|  %-13s  |  %-7d  |\n", b.nama, b.harga)
 			}
+		}
+		if pilihan == "n" {
+			break
 		}
 
 		fmt.Print("Nama ", pilihan, ": ")
@@ -70,6 +78,10 @@ func main() {
 
 		fmt.Print("Jumlah ", pilihan, ": ")
 		fmt.Scan(&jumlah)
+		if jumlah < 0 {
+			fmt.Println("\njumlah harus lebih dari nol\n")
+			continue
+		}
 
 		// CEK BARANG APAKAH ADA DI DAFTAR?
 		cariBarang := false
