@@ -13,7 +13,7 @@ DEKLARASI
     kategori   : ARRAY OF STRING
     totalHarga : INTEGER
     uang       : INTEGER
-    
+
     // Variabel input di dalam perulangan
     nama, pilihan, opsi : STRING
     jumlah              : INTEGER
@@ -26,7 +26,7 @@ ALGORITMA
     OUTPUT "==========================="
     OUTPUT "Daftar menu:"
 
-    // 2. Isi Data Menu, Kategori, Nama, dan Harga
+    // 2. Isi Data Menu dan Kategori
     daftar <- [
         // Buah
         {kategori: "buah", nama: "apel", harga: 2000},
@@ -61,12 +61,20 @@ ALGORITMA
     // 4. Proses Transaksi Pembelian (Perulangan Utama)
     totalHarga <- 0
 
-    START LOOP (Tak Terbatas / Sampai pengguna memilih 'n')
-        OUTPUT "Ingin beli apa?"
-        OUTPUT "Silahkan pilih (buah/snack/minuman): "
+    START LOOP
+        OUTPUT "Ingin beli apa? (buah/snack/minuman)"
+        OUTPUT "(ketik 'n' kalau tidak jadi beli): "
         INPUT pilihan
 
-        // Menampilkan Kategori dari daftar barang yang dipilih
+        IF pilihan == "n" THEN
+            BREAK
+        END IF
+
+        IF (pilihan != "buah") AND (pilihan != "snack") AND (pilihan != "minuman") THEN
+            OUTPUT "Kategori tidak tersedia di list"
+            CONTINUE
+        END IF
+
         FOR EACH b IN daftar DO
             IF b.kategori == pilihan THEN
                 OUTPUT "| ", b.nama, " | ", b.harga, " |"
@@ -79,46 +87,58 @@ ALGORITMA
         OUTPUT "Jumlah ", pilihan, ": "
         INPUT jumlah
 
-        // Validasi keberadaan barang dan hitung subtotal
+        IF jumlah <= 0 THEN
+            OUTPUT "jumlah harus lebih dari nol"
+            CONTINUE
+        END IF
+
+        // Cek barang dan hitung total
         cariBarang <- FALSE
         FOR EACH b IN daftar DO
             IF (b.kategori == pilihan) AND (b.nama == nama) THEN
                 cariBarang <- TRUE
                 totalHarga <- totalHarga + (jumlah * b.harga)
-                BREAK // Keluar dari perulangan pencarian barang
+                BREAK
             END IF
         END FOR
 
-        // Jika barang tidak ditemukan, ulangi dari awal LOOP
         IF NOT cariBarang THEN
             OUTPUT "Barang tidak valid / tidak di dalam daftar"
             OUTPUT "Silahkan isi sesuai daftar!"
             CONTINUE
         END IF
 
-        OUTPUT "Kamu membeli", jumlah, nama
+        OUTPUT "Kamu membeli ", jumlah, " ", nama
         OUTPUT "total sementara: ", totalHarga
 
         OUTPUT "Beli lagi? (y/n): "
         INPUT opsi
 
         IF opsi == "n" THEN
-            BREAK // Keluar dari LOOP pembelian
-        ELSE IF opsi == "y" THEN
-            CONTINUE // Lanjut ke iterasi pembelian berikutnya
+            BREAK
         END IF
     END LOOP
 
-    // 5. Proses Pembayaran dan Kembalian
-    OUTPUT "Total seluruh belanjaan: ", totalHarga
-    OUTPUT "Uang kamu: "
-    INPUT uang
-
-    IF uang < totalHarga THEN
-        OUTPUT "Uang tidak cukup! kurang: ", (totalHarga - uang)
-    ELSE
-        OUTPUT "Kembalian: ", (uang - totalHarga)
+    // 5. Cek apakah ada barang yang dibeli
+    IF totalHarga == 0 THEN
+        OUTPUT "Tidak ada barang yang dibeli, Terimakasih sudah datang"
+        STOP
     END IF
+
+    // 6. Proses Pembayaran dan Kembalian
+    OUTPUT "Total seluruh belanjaan: ", totalHarga
+
+    START LOOP
+        OUTPUT "Uang kamu: "
+        INPUT uang
+
+        IF uang >= totalHarga THEN
+            OUTPUT "Kembalian: ", (uang - totalHarga)
+            BREAK
+        END IF
+
+        OUTPUT "Uang tidak cukup! kurang: ", (totalHarga - uang)
+    END LOOP
 
     OUTPUT "== Terimakasih telah berbelanja disini :) =="
 
