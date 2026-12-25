@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 type barang struct { // STRUKTUR BARANG
 	kategori string
@@ -8,12 +12,35 @@ type barang struct { // STRUKTUR BARANG
 	harga    int
 }
 
+// MEMBACA INPUT ANGKA, DIULANG KALAU BUKAN ANGKA
+func bacaAngka(label string) int {
+	var teks string
+	for {
+		fmt.Print(label)
+		fmt.Scan(&teks)
+		angka, err := strconv.Atoi(teks)
+		if err == nil {
+			return angka
+		}
+		fmt.Println("Harus diisi angka!")
+	}
+}
+
+// MEMBACA INPUT TEKS, OTOMATIS JADI HURUF KECIL
+func bacaTeks(label string) string {
+	var teks string
+	fmt.Print(label)
+	fmt.Scan(&teks)
+	return strings.ToLower(teks)
+}
+
 func main() {
 	fmt.Println("===========================")
 	fmt.Println("SELAMAT DATANG DI TOKO KAMI")
-	fmt.Println("===========================\n")
-
-	fmt.Println("Daftar menu: \n")
+	fmt.Println("===========================")
+	fmt.Println()
+	fmt.Println("Daftar menu:")
+	fmt.Println()
 
 	daftar := []barang{ // LIST BARANG
 		// === BUAH ===
@@ -34,12 +61,12 @@ func main() {
 		{kategori: "minuman", nama: "fanta", harga: 5000},
 		{kategori: "minuman", nama: "susu", harga: 4000},
 	}
-	kategori := []string{"buah", "snack", "minuman"} // JENIS-JENIS KATEGORI DI DALAM LIST
+	kategori := []string{"buah", "snack", "minuman"} // JENIS KATEGORI
 
-	for _, k := range kategori { // UNTUK TABEL BAGIAN KEPALA
+	for _, k := range kategori { // KEPALA TABEL
 		fmt.Println("--- ", k, " ---")
 		fmt.Printf("|  %-13s  |  %-7s  |\n", "NAMA", "HARGA")
-		for _, b := range daftar { // UNTUK TABEL BAGIAN ISI
+		for _, b := range daftar { // ISI TABEL
 			if b.kategori == k {
 				fmt.Printf("|  %-13s  |  %-7d  |\n", b.nama, b.harga)
 			}
@@ -47,17 +74,14 @@ func main() {
 		fmt.Println()
 	}
 
-	var totalHarga int // VARIABEL MENGHITUNG HASIL AKHIR SELURUH BELANJAAN
+	var totalHarga int // TOTAL SELURUH BELANJAAN
 
-	for { // PERULANGAN
-
-		// INPUT PEMBELIAN
-		var nama, pilihan, opsi string
-		var jumlah int
-
+	for { // PERULANGAN BELANJA
 		fmt.Println("\nIngin beli apa? (buah/snack/minuman)")
-		fmt.Print("(ketik 'n' kalau tidak jadi beli): ")
-		fmt.Scan(&pilihan)
+		pilihan := bacaTeks("(ketik 'n' kalau tidak jadi beli): ")
+		if pilihan == "n" {
+			break
+		}
 
 		if pilihan != "buah" && pilihan != "snack" && pilihan != "minuman" {
 			fmt.Println("\nKategori tidak tersedia di list")
@@ -69,58 +93,54 @@ func main() {
 				fmt.Printf("|  %-13s  |  %-7d  |\n", b.nama, b.harga)
 			}
 		}
-		if pilihan == "n" {
-			break
-		}
 
-		fmt.Print("Nama ", pilihan, ": ")
-		fmt.Scan(&nama)
+		nama := bacaTeks("Nama " + pilihan + ": ")
 
-		fmt.Print("Jumlah ", pilihan, ": ")
-		fmt.Scan(&jumlah)
-		if jumlah < 0 {
-			fmt.Println("\njumlah harus lebih dari nol\n")
+		jumlah := bacaAngka("Jumlah " + pilihan + ": ")
+		if jumlah <= 0 {
+			fmt.Println("\nJumlah harus lebih dari nol")
 			continue
 		}
 
-		// CEK BARANG APAKAH ADA DI DAFTAR?
+		// CEK APAKAH BARANG ADA DI DAFTAR
 		cariBarang := false
 		for _, b := range daftar {
 			if b.kategori == pilihan && b.nama == nama {
 				cariBarang = true
-				totalHarga += jumlah * b.harga // MENGHITUNG TOTAL HARGA
+				totalHarga += jumlah * b.harga
 				break
 			}
 		}
 		if !cariBarang {
-			fmt.Println("\nBarang tidak valid / tidak di dalam daftar\nSilahkan isi sesuai daftar!\n")
+			fmt.Println("\nBarang tidak valid / tidak di dalam daftar")
+			fmt.Println("Silakan isi sesuai daftar!")
 			continue
 		}
 
 		fmt.Println("\nKamu membeli", jumlah, nama)
-		fmt.Println("total sementara:", totalHarga)
+		fmt.Println("Total sementara:", totalHarga)
 
-		fmt.Print("Beli lagi? (y/n): ")
-		fmt.Scan(&opsi)
-
-		if opsi == "n" {
+		if bacaTeks("Beli lagi? (y/n): ") == "n" {
 			break
-		} else if opsi == "y" {
-			continue
 		}
+	} // AKHIR PERULANGAN
 
-	} // AKHIR LOOPING
-	var uang int
-	fmt.Println("\nTotal seluruh belanjaan:", totalHarga)
-	fmt.Print("Uang kamu: ")
-	fmt.Scan(&uang)
-
-	// CEK UANG APAKAH CUKUP?
-	if uang < totalHarga {
-		fmt.Println("\nUang tidak cukup! kurang:", totalHarga-uang)
-	} else {
-		fmt.Println("Kembalian:", uang-totalHarga)
+	if totalHarga == 0 {
+		fmt.Println("\nTidak ada barang yang dibeli, terima kasih sudah datang")
+		return
 	}
 
-	fmt.Println("\n== Terimakasih telah berbelanja disini :) ==\n")
+	fmt.Println("\nTotal seluruh belanjaan:", totalHarga)
+
+	// CEK APAKAH UANG CUKUP
+	for {
+		uang := bacaAngka("Uang kamu: ")
+		if uang >= totalHarga {
+			fmt.Println("Kembalian:", uang-totalHarga)
+			break
+		}
+		fmt.Println("Uang tidak cukup! Kurang:", totalHarga-uang)
+	}
+
+	fmt.Println("\n== Terima kasih telah berbelanja di sini :) ==")
 }
